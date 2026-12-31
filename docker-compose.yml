@@ -1,0 +1,39 @@
+# Secrets are set in Dokploy (Waha > Environment), never in this file.
+# ":?" makes the deploy fail if one is missing, so WAHA never starts unprotected.
+services:
+  waha:
+    image: devlikeapro/waha:latest-2026.12.1
+    restart: always
+    # Reached through the Dokploy domain (port 3000); not published on the server.
+    expose:
+      - "3000"
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY:?set it in Dokploy}
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME:?set it in Dokploy}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD:?set it in Dokploy}
+      WHATSAPP_SWAGGER_ENABLED: "false"
+
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+      WAHA_PRINT_QR: "false"
+      WAHA_LOG_FORMAT: JSON
+
+      # Base of the attachment links WAHA sends to n8n. Set to https://<domain> in Dokploy.
+      WAHA_BASE_URL: ${WAHA_BASE_URL:-http://waha:3000}
+
+      # Keep received files for 1 day (seconds), enough for n8n to fetch or retry.
+      WAHA_MEDIA_STORAGE: LOCAL
+      WHATSAPP_FILES_FOLDER: /app/.media
+      WHATSAPP_FILES_LIFETIME: "86400"
+    volumes:
+      # Named volumes survive redeploys, so the WhatsApp login is kept.
+      - waha_sessions:/app/.sessions
+      - waha_media:/app/.media
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  waha_sessions:
+  waha_media:
