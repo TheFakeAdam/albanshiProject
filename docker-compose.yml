@@ -20,8 +20,8 @@ services:
       WAHA_PRINT_QR: "false"
       WAHA_LOG_FORMAT: JSON
 
-      # Base of the attachment links WAHA sends to n8n. Set to https://<domain> in Dokploy.
-      WAHA_BASE_URL: ${WAHA_BASE_URL:-http://waha:3000}
+      # Base of the attachment links WAHA sends to n8n. Override in Dokploy when the domain changes.
+      WAHA_BASE_URL: ${WAHA_BASE_URL:-https://waha.23-88-41-109.sslip.io}
 
       # Keep received files for 1 day (seconds), enough for n8n to fetch or retry.
       WAHA_MEDIA_STORAGE: LOCAL
